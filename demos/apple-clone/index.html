@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apple Clone — UI Concept</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="nav">
+    <a class="nav__back" href="https://github.com/dnndjowow/design">← Назад к подборке</a>
+    <span class="nav__brand">iPhone 15 Pro</span>
+    <a class="nav__repo" href="https://github.com/sanidhyy/apple-clone" target="_blank" rel="noopener">GitHub Repo ↗</a>
+  </header>
+
+  <main class="hero">
+    <p class="hero__eyebrow">Titanium. So strong. So light. So Pro.</p>
+    <h1 class="hero__title">iPhone 15 Pro</h1>
+
+    <div class="stage">
+      <div class="glow" id="glow"></div>
+      <div class="phone" id="phone">
+        <div class="phone__island"></div>
+        <div class="phone__screen">
+          <span class="phone__chip">A17 Pro</span>
+          <p class="phone__sub" id="color-label">Natural Titanium</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="picker" role="radiogroup" aria-label="Выбор цвета титана">
+      <button class="swatch is-active" data-color="#8f8a81" data-glow="rgba(143,138,129,0.45)" data-name="Natural Titanium" style="--c:#8f8a81" aria-label="Natural Titanium"></button>
+      <button class="swatch" data-color="#4b586e" data-glow="rgba(75,88,110,0.5)" data-name="Blue Titanium" style="--c:#4b586e" aria-label="Blue Titanium"></button>
+      <button class="swatch" data-color="#d8d6d0" data-glow="rgba(216,214,208,0.35)" data-name="White Titanium" style="--c:#d8d6d0" aria-label="White Titanium"></button>
+      <button class="swatch" data-color="#3c3c3e" data-glow="rgba(90,90,95,0.45)" data-name="Black Titanium" style="--c:#3c3c3e" aria-label="Black Titanium"></button>
+    </div>
+
+    <div class="cta">
+      <a class="btn" href="https://github.com/sanidhyy/apple-clone" target="_blank" rel="noopener">Открыть оригинал</a>
+      <span class="cta__hint">Концепт тёмного минимализма и интерактивного превью</span>
+    </div>
+  </main>
+
+  <script>
+    const swatches = document.querySelectorAll('.swatch');
+    const phone = document.getElementById('phone');
+    const glow = document.getElementById('glow');
+    const label = document.getElementById('color-label');
+
+    swatches.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        swatches.forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        phone.style.setProperty('--frame', btn.dataset.color);
+        glow.style.setProperty('--glow', btn.dataset.glow);
+        label.textContent = btn.dataset.name;
+      });
+    });
+  </script>
+</body>
+</html>
