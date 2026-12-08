@@ -63,18 +63,54 @@
       const glow = document.getElementById('glow');
       const label = document.getElementById('color-label');
       const swatches = document.querySelectorAll('.swatch');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let labelAnimation = null;
 
-      const applyFinish = (swatch) => {
+      // Cross-fade the finish name instead of swapping the text abruptly.
+      // Rapid clicks restart from the current opacity, so there are no jumps.
+      const setLabel = (text) => {
+        if (label.textContent === text && !labelAnimation) return;
+        if (reduceMotion.matches || !label.animate) {
+          label.textContent = text;
+          return;
+        }
+
+        const currentOpacity = getComputedStyle(label).opacity;
+        labelAnimation?.cancel();
+
+        const fadeOut = label.animate(
+          [{ opacity: currentOpacity }, { opacity: 0, transform: 'translateY(-4px)' }],
+          { duration: 160, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' }
+        );
+        labelAnimation = fadeOut;
+
+        fadeOut.onfinish = () => {
+          label.textContent = text;
+          const fadeIn = label.animate(
+            [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
+            { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          );
+          labelAnimation = fadeIn;
+          fadeOut.cancel(); // drop the forwards fill; fadeIn now owns the styles
+          fadeIn.onfinish = () => {
+            if (labelAnimation === fadeIn) labelAnimation = null;
+          };
+        };
+      };
+
+      const applyFinish = (swatch, { animate = true } = {}) => {
         phone.style.setProperty('--frame', swatch.style.getPropertyValue('--c').trim());
         glow.style.setProperty('--glow', swatch.dataset.glow);
-        label.textContent = swatch.getAttribute('aria-label');
+        const name = swatch.getAttribute('aria-label');
+        if (animate) setLabel(name);
+        else label.textContent = name;
       };
 
       // Browsers can restore a different checked radio after reload / history navigation,
       // so always derive the preview from the radio state instead of hardcoded defaults.
       const syncWithChecked = () => {
         const checked = document.querySelector('.swatch:checked');
-        if (checked) applyFinish(checked);
+        if (checked) applyFinish(checked, { animate: false });
       };
 
       swatches.forEach((swatch) => swatch.addEventListener('change', () => applyFinish(swatch)));
